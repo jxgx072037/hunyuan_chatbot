@@ -42,6 +42,7 @@ def chat_with_hunyuan(api_key, query, system_prompt=None, temperture = 0.8, mode
             
             # 逐行处理流式内容
             for line in response.iter_lines(decode_unicode=True):
+                # print( "Received data: %s" % line)
                 if line and line.startswith("data: "):
                     # 移除 "data: " 前缀
                     json_str = line[6:]
@@ -54,14 +55,24 @@ def chat_with_hunyuan(api_key, query, system_prompt=None, temperture = 0.8, mode
                         # 解析JSON数据
                         data = json.loads(json_str)
                         
-                        # 提取choices中的content
+                        # 提取choices中的content和reasoning_content
                         if "choices" in data and len(data["choices"]) > 0:
                             choice = data["choices"][0]
-                            if "delta" in choice and "content" in choice["delta"]:
-                                content = choice["delta"]["content"]
-                                # 确保content是字符串并正确编码
-                                if isinstance(content, str):
-                                    yield content
+                            if "delta" in choice:
+                                delta = choice["delta"]
+                                result = {}
+                                
+                                # 处理推理内容
+                                if "reasoning_content" in delta and delta["reasoning_content"]:
+                                    result["reasoning_content"] = delta["reasoning_content"]
+                                
+                                # 处理正文内容
+                                if "content" in delta and delta["content"]:
+                                    result["content"] = delta["content"]
+                                
+                                # 如果有任何内容，就返回
+                                if result:
+                                    yield json.dumps(result, ensure_ascii=False)
                                 
                     except json.JSONDecodeError as e:
                         # 如果JSON解析失败，跳过这一行

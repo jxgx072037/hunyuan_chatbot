@@ -1,2 +1,6 @@
-env/
-readme.md
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+
+# Log folder containing configuration files
+log/
