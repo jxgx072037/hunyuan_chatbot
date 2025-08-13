@@ -7,8 +7,8 @@ app = Flask(__name__)
 app.secret_key = 'hunyuan-partner-secret-key'  # 用于session
 
 # 配置
-API_KEY = os.environ.get("hunyuan_api_token_woa")
-print(API_KEY)
+DEFAULT_API_KEY = os.environ.get("hunyuan_api_token_woa")
+# print(DEFAULT_API_KEY)
 
 # 存储所有用户的对话历史
 conversations = {}
@@ -28,6 +28,18 @@ def chat():
     
     if not query:
         return jsonify({'error': '请输入消息'})
+    
+    # 获取前端传递的配置参数
+    frontend_api_key = data.get('api_key', '').strip()
+    model = data.get('model', 'hunyuan-turbos-lastest').strip()
+    system_prompt = data.get('system_prompt', '').strip()
+    
+    # 确定使用的API Key
+    api_key = frontend_api_key if frontend_api_key else DEFAULT_API_KEY
+    
+    # 检查API Key是否有效
+    if not api_key:
+        return jsonify({'error': '请输入有效的hunyuan api key，申请地址：https://hunyuan.woa.com/portal/userApi/applyList'})
     
     # 获取当前用户的会话ID
     session_id = session.get('session_id')
@@ -51,8 +63,22 @@ def chat():
             # 收集AI的完整回复
             full_response = ""
             
-            # 调用混元API，传递完整的对话历史
-            for content in chat_with_hunyuan(API_KEY, query, messages=messages[:-1]):  # 不包含刚添加的用户消息
+            # 调用混元API，传递完整的对话历史和配置参数
+            chat_params = {
+                'api_key': api_key,
+                'query': query,
+                'messages': messages[:-1]  # 不包含刚添加的用户消息
+            }
+            
+            # 如果用户提供了system_prompt，则添加到参数中
+            if system_prompt:
+                chat_params['system_prompt'] = system_prompt
+            
+            # 如果用户指定了模型，则添加到参数中
+            if model and model != 'hunyuan-turbos-lastest':
+                chat_params['model'] = model
+            
+            for content in chat_with_hunyuan(**chat_params):
                 full_response += content
                 yield f"data: {json.dumps({'content': content}, ensure_ascii=False)}\n\n"
             

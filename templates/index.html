@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hunyuan Partner Chat</title>
+    <title>Hunyuan PE 工具调试看板</title>
     <style>
         * {
             margin: 0;
@@ -20,23 +20,138 @@
             flex-direction: column;
         }
 
-        .chat-container {
+        .main-container {
+            flex: 1;
+            display: flex;
+            height: calc(100vh - 20px);
+            margin: 10px;
+            gap: 20px;
+        }
+
+        /* 左侧配置面板 */
+        .config-panel {
+            flex: 1;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e9ecef;
+        }
+
+        .config-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #000000;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .config-subtitle {
+            font-size: 12px;
+            color: #6c757d;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .config-subtitle a {
+            color: #007AFF;
+            text-decoration: none;
+        }
+
+        .config-subtitle a:hover {
+            text-decoration: underline;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #495057;
+            font-size: 14px;
+        }
+
+        .form-label-with-link {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .form-label-text {
+            font-weight: 500;
+            color: #495057;
+            font-size: 14px;
+        }
+
+        .form-label-link {
+            font-size: 12px;
+            color: #007AFF;
+            text-decoration: none;
+        }
+
+        .form-label-link:hover {
+            text-decoration: underline;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            background-color: #ffffff;
+            color: #000000;
+        }
+
+        .form-input:focus {
+            border-color: #007AFF;
+            box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.1);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            background-color: #ffffff;
+            color: #000000;
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        .form-textarea:focus {
+            border-color: #007AFF;
+            box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.1);
+        }
+
+        /* 右侧聊天面板 */
+        .chat-panel {
             flex: 1;
             display: flex;
             flex-direction: column;
-            max-width: 800px;
-            margin: 0 auto;
-            width: 100%;
-            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            overflow: hidden;
         }
 
         .chat-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 0;
+            padding: 15px 20px;
             border-bottom: 1px solid #e9ecef;
-            margin-bottom: 20px;
+            background-color: #f8f9fa;
         }
 
         .chat-title {
@@ -65,8 +180,6 @@
             overflow-y: auto;
             padding: 20px;
             background-color: #fafafa;
-            border-radius: 8px;
-            margin-bottom: 20px;
             min-height: 400px;
         }
 
@@ -163,29 +276,51 @@
             background-color: #adb5bd;
             cursor: not-allowed;
         }
-
-        .typing-indicator {
-            display: none;
-            color: #6c757d;
-            font-style: italic;
-            margin-top: 10px;
-        }
     </style>
 </head>
 <body>
-    <div class="chat-container">
-        <div class="chat-header">
-            <div class="chat-title">Hunyuan Partner</div>
-            <button class="clear-button" id="clearButton">清空对话</button>
+    <div class="main-container">
+        <!-- 左侧配置面板 -->
+        <div class="config-panel">
+            <div class="config-title">模型参数</div>
+            <div class="config-subtitle">
+                当前只支持hunyuan文生文模型，api文档：<a href="https://iwiki.woa.com/p/4010715517" target="_blank">https://iwiki.woa.com/p/4010715517</a>
+            </div>
+            
+            <div class="form-group">
+                <div class="form-label-with-link">
+                    <span class="form-label-text">API Key</span>
+                    <a href="https://hunyuan.woa.com/portal/userApi/applyList" target="_blank" class="form-label-link">申请</a>
+                </div>
+                <input type="text" id="apiKeyInput" class="form-input" placeholder="请输入混元API Key">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="modelInput">输入模型</label>
+                <input type="text" id="modelInput" class="form-input" placeholder="hunyuan-turbos-lastest" value="hunyuan-turbos-lastest">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="systemPromptInput">System Prompt</label>
+                <textarea id="systemPromptInput" class="form-textarea" placeholder="请输入系统提示词..."></textarea>
+            </div>
         </div>
-        
-        <div class="chat-messages" id="chatMessages">
-            <!-- 消息将在这里动态添加 -->
-        </div>
-        
-        <div class="input-container">
-            <input type="text" id="messageInput" class="message-input" placeholder="输入消息..." maxlength="1000">
-            <button id="sendButton" class="send-button">发送</button>
+
+        <!-- 右侧聊天面板 -->
+        <div class="chat-panel">
+            <div class="chat-header">
+                <div class="chat-title">Hunyuan PE 工具调试看板</div>
+                <button class="clear-button" id="clearButton">清空对话</button>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <!-- 消息将在这里动态添加 -->
+            </div>
+            
+            <div class="input-container">
+                <input type="text" id="messageInput" class="message-input" placeholder="输入消息..." maxlength="1000">
+                <button id="sendButton" class="send-button">发送</button>
+            </div>
         </div>
     </div>
 
@@ -194,6 +329,9 @@
         const messageInput = document.getElementById('messageInput');
         const sendButton = document.getElementById('sendButton');
         const clearButton = document.getElementById('clearButton');
+        const apiKeyInput = document.getElementById('apiKeyInput');
+        const modelInput = document.getElementById('modelInput');
+        const systemPromptInput = document.getElementById('systemPromptInput');
 
         function addMessage(content, isUser = false) {
             const messageDiv = document.createElement('div');
@@ -223,6 +361,13 @@
             const message = messageInput.value.trim();
             if (!message) return;
             
+            // 检查API Key
+            const apiKey = apiKeyInput.value.trim();
+            if (!apiKey) {
+                addMessage('请输入有效的hunyuan api key，申请地址：https://hunyuan.woa.com/portal/userApi/applyList', false);
+                return;
+            }
+            
             // 添加用户消息
             addMessage(message, true);
             
@@ -249,15 +394,29 @@
             // 滚动到底部
             chatMessages.scrollTop = chatMessages.scrollHeight;
             
+            // 准备请求数据
+            const requestData = {
+                message: message,
+                api_key: apiKey,
+                model: modelInput.value.trim() || 'hunyuan-turbos-lastest',
+                system_prompt: systemPromptInput.value.trim()
+            };
+            
             // 发送请求
             fetch('/chat', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ message: message })
+                body: JSON.stringify(requestData)
             })
             .then(response => {
+                if (!response.ok) {
+                    return response.json().then(errorData => {
+                        throw new Error(errorData.error || '请求失败');
+                    });
+                }
+                
                 const reader = response.body.getReader();
                 const decoder = new TextDecoder();
                 
@@ -279,6 +438,10 @@
                                     if (data.content) {
                                         botMessageContent.textContent += data.content;
                                         chatMessages.scrollTop = chatMessages.scrollHeight;
+                                    } else if (data.error) {
+                                        botMessageContent.textContent = data.error;
+                                        sendButton.disabled = false;
+                                        messageInput.focus();
                                     }
                                 } catch (e) {
                                     // 忽略解析错误
@@ -294,7 +457,7 @@
             })
             .catch(error => {
                 console.error('Error:', error);
-                botMessageContent.textContent = '抱歉，发生了错误，请重试。';
+                botMessageContent.textContent = error.message || '抱歉，发生了错误，请重试。';
                 sendButton.disabled = false;
                 messageInput.focus();
             });
